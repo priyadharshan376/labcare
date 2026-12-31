@@ -20,7 +20,7 @@ jobs:
           cache: 'maven'
 
       - name: Run tests
-        run: ./mvnw -B test
+        run: chmod +x mvnw && ./mvnw -B test
 
       - name: Build JAR
         run: ./mvnw -B package -DskipTests
