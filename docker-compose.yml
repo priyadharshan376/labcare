@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: labcare
+      POSTGRES_USER: labcare
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-labcare}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labcare"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/labcare
+      DB_USER: labcare
+      DB_PASSWORD: ${DB_PASSWORD:-labcare}
+      JWT_SECRET: ${JWT_SECRET:-labcare-dev-secret-change-in-production-32chars}
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - report_uploads:/app/uploads
+
+volumes:
+  pgdata:
+  report_uploads:
